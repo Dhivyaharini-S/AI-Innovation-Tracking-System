@@ -252,7 +252,36 @@ Exact thresholds, token lifetimes, and other unresolved security settings must r
 
 ## 17. Documentation Index
 
-The original project PDF defines the required documentation and diagrams. The confirmed business-decision register is stored in this repository at [`docs/01_Requirements/business_decision_and_assumptions_register.md`](docs/01_Requirements/business_decision_and_assumptions_register.md). The register records BQ-01 to BQ-46 and explicitly distinguishes confirmed rules from unresolved implementation details. Its formal approval checklist remains open.
+The original project PDF defines the required documentation and diagrams. The business-decision register is stored at [`docs/01_Requirements/business_decision_and_assumptions_register.md`](docs/01_Requirements/business_decision_and_assumptions_register.md). It records BQ-01 to BQ-46 and distinguishes confirmed rules from unresolved details. Its formal approval checklist remains open.
+
+### Current documentation
+
+- [Business requirements](docs/01_Requirements/business_requirements.md)
+- [Functional requirements](docs/01_Requirements/functional_requirements.md)
+- [Non-functional requirements](docs/01_Requirements/non_functional_requirements.md)
+- [Roles and permissions](docs/01_Requirements/user_roles_and_permissions.md)
+- [Business rules](docs/01_Requirements/business_rules.md)
+- [System architecture](docs/02_Architecture/system_architecture.md)
+- [High-level design](docs/02_Architecture/high_level_design.md)
+- [Low-level design](docs/02_Architecture/low_level_design.md)
+- [Technology stack](docs/02_Architecture/technology_stack.md)
+- [Database design](docs/03_Database/database_design.md)
+- [Database relationships](docs/03_Database/database_relationships.md)
+- [Innovation workflow](docs/04_Workflows/innovation_workflow.md)
+- [Approval workflow](docs/04_Workflows/approval_workflow.md)
+- [Notification workflow](docs/04_Workflows/notification_workflow.md)
+- [Escalation workflow](docs/04_Workflows/escalation_workflow.md)
+- [API specification](docs/05_API/api_specification.md)
+- [API endpoints](docs/05_API/api_endpoints.md)
+- [Screen design](docs/06_UI_UX/screen_design.md)
+- [Navigation flow](docs/06_UI_UX/navigation_flow.md)
+- [Test plan](docs/07_Testing/test_plan.md)
+- [Test cases](docs/07_Testing/test_cases.md)
+- [Deployment architecture](docs/08_Deployment/deployment_architecture.md)
+- [Deployment guide](docs/08_Deployment/deployment_guide.md)
+- [Project review](docs/PROJECT_REVIEW.md)
+
+These are planning documents. The SQL schema, ER diagram, remaining Mermaid diagrams and application source code are still outstanding.
 
 It should link to the available documents covering:
 
@@ -277,9 +306,9 @@ Only add links to files that actually exist in the delivered documentation packa
 | Area | Status |
 |---|---|
 | Original project requirements | Provided for analysis |
-| Business Decision & Assumptions Register | Approved baseline |
+| Business Decision & Assumptions Register | 46 decisions recorded; formal document approval pending |
 | Selected technology stack | Confirmed |
-| Documentation completion | In progress; PDF deliverables mapped, decision register added; remaining documents not yet created/validated |
+| Documentation completion | Core Markdown set drafted; remaining SQL/diagram deliverables and final approval outstanding |
 | Backend implementation | Not verified / planned |
 | Frontend implementation | Not verified / planned |
 | Database implementation | Not verified / planned |
