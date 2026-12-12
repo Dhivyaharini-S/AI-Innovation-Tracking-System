@@ -1,0 +1,18 @@
+flowchart TD
+  S[Submitted] --> TL[Tower Lead review]
+  TL --> D{Decision}
+  D -->|Request changes| MR[Modification requested]
+  MR --> EMP[Employee edits]
+  EMP --> TL
+  D -->|Reject with reason| RJ[Rejected]
+  RJ --> RS[Correction and resubmission]
+  RS --> TL
+  D -->|Approve| AP[Approved]
+  TL --> OV[Innovation Manager override option]
+  OV --> AP
+  AP --> AS[Assignment]
+  AS --> CS[Completion submitted]
+  CS --> PM[Project Manager review]
+  PM --> FD{Final decision}
+  FD -->|Return with reason| AS
+  FD -->|Approve| DONE[Completed]
