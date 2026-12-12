@@ -280,6 +280,7 @@ The original project PDF defines the required documentation and diagrams. The bu
 - [Deployment architecture](docs/08_Deployment/deployment_architecture.md)
 - [Deployment guide](docs/08_Deployment/deployment_guide.md)
 - [Project review](docs/PROJECT_REVIEW.md)
+- [Final documentation review report](docs/FINAL_REVIEW_REPORT.md)
 
 These are planning documents. The SQL schema, ER diagram, remaining Mermaid diagrams and application source code are still outstanding.
 
