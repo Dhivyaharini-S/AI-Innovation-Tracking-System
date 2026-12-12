@@ -1,0 +1,12 @@
+flowchart TB
+  U[User Browser] --> FE[React JS + Bootstrap]
+  FE --> API[ASP.NET Core Web API]
+  API --> AUTH[JWT Authentication and RBAC]
+  API --> APP[Application Services]
+  APP --> DB[(Microsoft SQL Server)]
+  WORKER[Background Worker and Scheduler] --> APP
+  WORKER --> WA[Meta WhatsApp Business Cloud API]
+  WORKER --> EMAIL[Configurable Email Provider]
+  WORKER --> VOICE[Configurable Telephony Provider]
+  APP --> AI[Optional Configurable AI Adapter]
+  AI -. disabled until approved .-> APP
