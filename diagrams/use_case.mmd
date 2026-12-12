@@ -1,0 +1,15 @@
+flowchart LR
+  EMP[Employee] --> SUB((Submit Innovation))
+  EMP --> PROG((Update Progress))
+  EMP --> EXT((Request Extension))
+  EMP --> COMP((Submit Completion))
+  TL[Tower Lead] --> REV((Review Submission))
+  TL --> ASSIGN((Manage Assignment))
+  IM[Innovation Manager] --> OVERRIDE((Override Review))
+  IM --> CONFIG((Configure Notifications))
+  IM --> ASSIGN
+  PM[Project Manager] --> EXTDEC((Decide Extension))
+  PM --> FINAL((Final Completion Review))
+  SA[Super Admin] --> USERS((Manage Users and Roles))
+  MG[Management] --> REPORT((View Reports))
+  REPORT --> RO((Read-only Access))
