@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant S as Scheduler
+  participant W as Notification Worker
+  participant D as SQL Server
+  participant P as Provider Adapter
+  participant C as Channel Provider
+  S->>W: Due notification event
+  W->>D: Load innovation, assignment, deadline and send history
+  D-->>W: Current state
+  W->>W: Check completion, extension, schedule and idempotency
+  alt Completed or already sent
+    W->>D: Record skipped event
+  else Eligible
+    W->>D: Create attempt record
+    W->>P: Send through selected channel
+    P->>C: Provider request
+    C-->>P: Delivery response
+    P-->>W: Normalized result
+    W->>D: Persist result and next retry/fallback
+  end
