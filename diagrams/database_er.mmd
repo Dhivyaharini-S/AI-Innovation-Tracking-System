@@ -1,0 +1,19 @@
+erDiagram
+  USERS ||--o{ USER_ROLES : has
+  ROLES ||--o{ USER_ROLES : assigned
+  USERS ||--o{ EMPLOYEE_TOWERS : member
+  TOWERS ||--o{ EMPLOYEE_TOWERS : includes
+  USERS ||--o{ INNOVATIONS : submits
+  INNOVATIONS ||--o{ ASSIGNMENTS : history
+  TEAMS ||--o{ ASSIGNMENTS : assigned
+  USERS ||--o{ ASSIGNMENTS : individual_assignee
+  INNOVATIONS ||--o{ PROGRESS_UPDATES : tracks
+  INNOVATIONS ||--o{ APPROVAL_HISTORY : reviewed
+  INNOVATIONS ||--o{ EXTENSION_REQUESTS : requests
+  INNOVATIONS ||--o{ ATTACHMENTS : contains
+  INNOVATIONS ||--o{ NOTIFICATION_LOGS : notifies
+  INNOVATIONS ||--o{ AUDIT_LOGS : audits
+  USERS ||--o{ TEAM_MEMBERS : joins
+  TEAMS ||--o{ TEAM_MEMBERS : contains
+  USERS ||--o{ NOTIFICATION_LOGS : recipient
+  USERS ||--o{ AUDIT_LOGS : actor
