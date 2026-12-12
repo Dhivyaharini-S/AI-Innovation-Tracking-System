@@ -1,0 +1,14 @@
+flowchart TB
+  SCHED[Durable Scheduler] --> WORKER[Notification Worker]
+  WORKER --> STATE[Reload Workflow and Deadline State]
+  STATE --> RULES[Apply Schedule, Consent, Eligibility and Idempotency]
+  RULES --> ROUTER[Channel Router]
+  ROUTER --> WA[Meta WhatsApp Cloud API]
+  ROUTER --> EM[Email Adapter]
+  ROUTER --> TEL[Telephony Adapter]
+  WA --> LOG[(Notification Attempts and Results)]
+  EM --> LOG
+  TEL --> LOG
+  LOG --> RETRY[Retry and Email Fallback]
+  RETRY --> ALERT[Failure Alerts and Escalation]
+  LOG --> AUDIT[(Audit / Operational Logs)]
