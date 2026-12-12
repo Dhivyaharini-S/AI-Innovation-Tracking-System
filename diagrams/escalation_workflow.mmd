@@ -1,0 +1,13 @@
+flowchart TD
+  A[Evaluate reminder/deadline] --> B{Extension decision pending?}
+  B -->|Yes| C[Continue normal reminders]
+  C --> D[Pause overdue escalation]
+  B -->|No| E{Day 15?}
+  E -->|Yes| F[Manager deadline alert]
+  E -->|No| G{Day 16 or later?}
+  G -->|Yes| H[Overdue escalation to configured recipient]
+  G -->|No| I[Continue normal schedule]
+  H --> J[Record escalation outcome]
+  F --> J
+  K[Notification ultimately fails] --> L[Alert administrator and responsible manager]
+  L --> M[Log delivery failure]
