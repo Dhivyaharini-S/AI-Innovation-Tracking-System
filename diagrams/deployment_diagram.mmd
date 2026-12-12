@@ -1,0 +1,12 @@
+flowchart TB
+  B[User Browser] -->|HTTPS| HOSTFE[Frontend Hosting]
+  HOSTFE -->|HTTPS REST| HOSTAPI[ASP.NET Core API Hosting]
+  HOSTAPI -->|Private connection| SQL[(SQL Server)]
+  HOSTWORKER[Background Worker Hosting] -->|Private connection| SQL
+  HOSTWORKER --> META[Meta WhatsApp Cloud API]
+  HOSTWORKER --> EMAIL[Configured Email Provider]
+  HOSTWORKER --> TEL[Configured Telephony Provider]
+  SECRETS[Secret Management] -.-> HOSTAPI
+  SECRETS -.-> HOSTWORKER
+  OBS[Logging and Monitoring] --- HOSTAPI
+  OBS --- HOSTWORKER
