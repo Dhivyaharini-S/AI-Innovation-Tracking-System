@@ -7,18 +7,16 @@
 
 ## 1. Repository inspection
 
-At the time of review, the repository contained only:
-- `.gitignore`
-- A short starter `README.md`
-
-No frontend application, ASP.NET Core API, SQL schema, migrations, diagrams, tests, or deployment configuration were present. Therefore, this is a documentation-baseline review, not a source-code or running-application review.
+At the initial inspection, the repository contained only `.gitignore` and a starter README. The documentation pass has since added the core Markdown planning set under `docs/`. The repository still has no verified frontend application, ASP.NET Core API, SQL schema/migrations, completed diagram package, executed tests or deployment configuration. This is a documentation review, not a source-code or running-application review.
 
 ## 2. Actions in this commit
 
 - Expanded the root README with the project scope, selected stack, setup cautions, status tracking, source-of-truth rules, and a link to the decision register.
 - Added the full BQ-01 to BQ-46 register under `docs/01_Requirements/`.
+- Added requirements, architecture, database-design, workflow, API, UI/UX, testing and deployment Markdown documents under the eight PDF folder categories.
+- Added a repository documentation index to the README.
 - Preserved the existing `.gitignore`.
-- Did not generate application code, database schema, API endpoints, or external-service credentials.
+- Did not generate application code, executable SQL schema, or external-service credentials.
 
 ## 3. PDF requirements mapped
 
@@ -34,7 +32,7 @@ The PDF describes these major capabilities:
 9. Role-based access for six named roles.
 10. Testing, deployment, background processing, logging, monitoring, backup, and recovery.
 
-The PDF's documentation plan includes requirements, architecture, database, workflow, API, UI/UX, testing, and deployment documents, plus Mermaid diagrams. These are not all present in the repository yet.
+The PDF's Markdown folder structure is now represented by a core set of documents in the corresponding `docs/01_Requirements` through `docs/08_Deployment` folders. The SQL schema, ER diagram, several required Mermaid diagram files, and any additional deliverables in the PDF's shorter 15-item prompt are not yet present. The Markdown set is a first draft and still requires stakeholder review.
 
 ## 4. Technology-stack conflict resolved
 
@@ -115,10 +113,23 @@ Create and validate the PDF's required documents in a consistent sequence:
 
 The PDF lists both detailed folder-structure deliverables and a shorter submission checklist. Maintain a traceability checklist so no listed deliverable is accidentally omitted.
 
-## 9. Review conclusion
+## 9. Repository consistency findings
 
-**Documentation baseline: partially established.** The README and BQ decision register are now in the repository. The remaining PDF deliverables have not yet been created or reviewed here.
+- The canonical documentation is under `docs/` and is linked from the root README.
+- The repository also contains older-looking duplicate Markdown files at the repository root (for example `business_requirements.md`, `functional_requirements.md`, `database_design.md`, `system_architecture.md` and others). These were not part of the new `docs/` structure and were not deleted or overwritten. They should be compared with the canonical `docs/` versions and either archived/moved or removed after the project owner confirms they are obsolete.
+- The canonical `docs/` files consistently identify React/Bootstrap/ASP.NET Core/SQL Server/EF Core/JWT/RBAC/REST as the selected stack.
+- Configurable values and unresolved permissions are generally marked open rather than given invented defaults.
+- The API endpoint catalogue is explicitly proposed, not represented as an implemented contract.
+- The database documents are logical design only; no executable SQL schema was created.
+- Test cases are planned cases; no tests were run.
+- The diagram included in workflow/deployment Markdown is Mermaid source embedded in Markdown; separate `.mmd` deliverables remain outstanding.
+
+## 10. Review conclusion
+
+**Documentation status: core Markdown draft created; not fully complete against every PDF deliverable.** The root README and 46-decision register are present, and the core requirements, architecture, database design, workflow, API, UI/UX, testing and deployment documents have been added under the PDF folder structure.
+
+**Business approval: pending.** The decision register's formal approval checklist remains open. Ambiguous administrator recipients, multiple-role permission precedence, exact configurable defaults, reporting exclusions, AI runtime scope and other listed questions still require owner decisions.
 
 **Application implementation: not present / not verified.** No claim is made that the React frontend, ASP.NET Core API, SQL Server database, Swagger, notification providers, tests, or deployment are working.
 
-**Next development gate:** complete and reconcile the remaining Phase 1 documentation, resolve implementation-critical open questions, and then design the SQL Server schema and ASP.NET Core API before building the frontend and notification worker.
+**Next gate:** review and approve the draft documentation, reconcile duplicate root-level Markdown files, then create and validate the SQL Server schema and required Mermaid diagrams before implementation.
