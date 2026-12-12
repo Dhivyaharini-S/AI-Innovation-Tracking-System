@@ -1,0 +1,13 @@
+flowchart TD
+  A[Innovation approved] --> B[Authorized assignment action]
+  B --> C{Assignment target}
+  C -->|One employee| E[Assign one employee]
+  C -->|One team| T[Assign one team]
+  T --> TL[Designate one Team Lead]
+  E --> D[Validate exactly one target]
+  TL --> D
+  D --> H[Write assignment history]
+  H --> P[Keep existing deadline and reminder schedule]
+  P --> U[Assigned employee or Team Lead updates progress]
+  U --> X[Assignment changed by Tower Lead or Innovation Manager]
+  X --> H
