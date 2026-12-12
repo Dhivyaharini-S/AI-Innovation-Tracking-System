@@ -279,10 +279,17 @@ The original project PDF defines the required documentation and diagrams. The bu
 - [Test cases](docs/07_Testing/test_cases.md)
 - [Deployment architecture](docs/08_Deployment/deployment_architecture.md)
 - [Deployment guide](docs/08_Deployment/deployment_guide.md)
+- [Security architecture](docs/02_Architecture/security_architecture.md)
+- [Assignment workflow](docs/04_Workflows/assignment_workflow.md)
+- [API request/response contracts](docs/05_API/api_request_response.md)
+- [UI components](docs/06_UI_UX/ui_components.md)
+- [Open questions and assumptions](docs/01_Requirements/open_questions_and_assumptions.md)
+- [SQL Server schema draft](docs/03_Database/database_schema.sql)
+- [Mermaid diagrams](../diagrams/)
 - [Project review](docs/PROJECT_REVIEW.md)
 - [Final documentation review report](docs/FINAL_REVIEW_REPORT.md)
 
-These are planning documents. The SQL schema, ER diagram, remaining Mermaid diagrams and application source code are still outstanding.
+These are planning documents. A draft SQL Server schema and 13 Mermaid diagram source files are now present under `docs/03_Database/` and `diagrams/`. They still require SQL Server execution/migration validation and Mermaid rendering. Application source code is not yet present or verified.
 
 It should link to the available documents covering:
 
@@ -309,7 +316,7 @@ Only add links to files that actually exist in the delivered documentation packa
 | Original project requirements | Provided for analysis |
 | Business Decision & Assumptions Register | 46 decisions recorded; formal document approval pending |
 | Selected technology stack | Confirmed |
-| Documentation completion | Core Markdown set drafted; remaining SQL/diagram deliverables and final approval outstanding |
+| Documentation completion | Core Markdown, SQL schema draft and 13 Mermaid diagram files present; technical validation and formal approval pending |
 | Backend implementation | Not verified / planned |
 | Frontend implementation | Not verified / planned |
 | Database implementation | Not verified / planned |
