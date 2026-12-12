@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph Client
+    FE[React Pages and Components]
+    STATE[Client State and API Client]
+    FE --> STATE
+  end
+  subgraph Backend
+    CTRL[API Controllers]
+    AUTH[Authentication and Authorization]
+    SVC[Domain Application Services]
+    ADAPT[Provider Adapters]
+    CTRL --> AUTH --> SVC
+    SVC --> ADAPT
+  end
+  subgraph Persistence
+    EF[Entity Framework Core]
+    DB[(SQL Server)]
+    EF --> DB
+  end
+  STATE --> CTRL
+  SVC --> EF
+  ADAPT --> WA[WhatsApp]
+  ADAPT --> EM[Email]
+  ADAPT --> TEL[Telephony]
