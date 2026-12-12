@@ -285,7 +285,7 @@ The original project PDF defines the required documentation and diagrams. The bu
 - [UI components](docs/06_UI_UX/ui_components.md)
 - [Open questions and assumptions](docs/01_Requirements/open_questions_and_assumptions.md)
 - [SQL Server schema draft](docs/03_Database/database_schema.sql)
-- [Mermaid diagrams](../diagrams/)
+- [Mermaid diagrams](diagrams/)
 - [Project review](docs/PROJECT_REVIEW.md)
 - [Final documentation review report](docs/FINAL_REVIEW_REPORT.md)
 
