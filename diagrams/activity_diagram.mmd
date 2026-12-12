@@ -1,0 +1,21 @@
+flowchart TD
+  A([Start]) --> B[Employee prepares innovation]
+  B --> C{Eight required fields valid?}
+  C -->|No| B
+  C -->|Yes| D[Submit]
+  D --> E[Possible duplicate screening]
+  E --> F[Tower Lead review]
+  F --> G{Review decision}
+  G -->|Modification requested| H[Employee edits]
+  H --> F
+  G -->|Rejected with reason| I[Rejected; correction and resubmission allowed within limit]
+  I --> F
+  G -->|Approved| J[Assignment]
+  J --> K[Progress and reminders]
+  K --> L{Completion submitted?}
+  L -->|No| K
+  L -->|Yes| M[Project Manager reviews]
+  M --> N{Accept?}
+  N -->|No, return with reason| K
+  N -->|Yes| O[Mark Completed]
+  O --> P([End])
