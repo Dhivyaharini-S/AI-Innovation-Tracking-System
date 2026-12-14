@@ -5,17 +5,22 @@ flowchart TD
   C -->|Yes| D[Submit]
   D --> E[Possible duplicate screening]
   E --> F[Tower Lead review]
-  F --> G{Review decision}
-  G -->|Modification requested| H[Employee edits]
+  F --> G{Tower Lead decision}
+  G -->|Modification requested| H[Employee edits in permitted window]
   H --> F
-  G -->|Rejected with reason| I[Rejected; correction and resubmission allowed within limit]
-  I --> F
-  G -->|Approved| J[Assignment]
-  J --> K[Progress and reminders]
-  K --> L{Completion submitted?}
-  L -->|No| K
-  L -->|Yes| M[Project Manager reviews]
-  M --> N{Accept?}
-  N -->|No, return with reason| K
-  N -->|Yes| O[Mark Completed]
-  O --> P([End])
+  G -->|Approve or reject| I[Record Tower Lead decision]
+  I --> J{Innovation Manager overrides?}
+  J -->|Yes| K[Record override decision]
+  J -->|No| L{Final decision}
+  K --> L
+  L -->|Rejected with reason| R[Employee may correct and resubmit within limit]
+  R --> F
+  L -->|Approved| M[Assign one employee OR one team]
+  M --> N[Progress and reminders]
+  N --> O{Completion submitted?}
+  O -->|No| N
+  O -->|Yes| P[Project Manager reviews]
+  P --> Q{Accept?}
+  Q -->|No, return with reason| N
+  Q -->|Yes| S[Mark Completed]
+  S --> T([End])
