@@ -44,7 +44,13 @@ Store password hashes through a secure identity framework; never store plaintext
 ## 6. Indexing candidates
 Evaluate indexes for innovation status/tower/submission date/deadline, assignment employee/team, progress history by innovation/time, notification due time/status, and report filter combinations. Final indexes require query-plan testing.
 
-## 7. Authentication and operational configuration\n- `Users`, `Roles`, `UserRoles`, `UserClaims`, `UserLogins`, `UserTokens` and `RoleClaims` provide the Guid-key ASP.NET Core Identity store shape; configure explicit EF Core mappings for custom column names and keys.\n- `RefreshTokens` stores token hashes, expiry and revocation metadata; raw refresh tokens must never be stored.\n- `NotificationRetentionPolicies` stores configurable retention days for notification record categories. Retention jobs must not delete audit history under this policy.\n- `NotificationLogs.ReminderRuleId` links an actual notification attempt to the rule that generated it when applicable.\n\n## 8. Open schema decisions
+## 7. Authentication and operational configuration
+- `Users`, `Roles`, `UserRoles`, `UserClaims`, `UserLogins`, `UserTokens` and `RoleClaims` provide the Guid-key ASP.NET Core Identity store shape; configure explicit EF Core mappings for custom column names and keys.
+- `RefreshTokens` stores token hashes, expiry and revocation metadata; raw refresh tokens must never be stored.
+- `NotificationRetentionPolicies` stores configurable retention days for notification record categories. Retention jobs must not delete audit history under this policy.
+- `NotificationLogs.ReminderRuleId` links an actual notification attempt to the rule that generated it when applicable.
+
+## 8. Open schema decisions
 Final names/types, ASP.NET Core Identity Guid-key mapping and authentication tables, team membership, priority catalogue, status catalogue, attachment storage, audit retention, notification retention expiry behavior, reporting history and all unresolved BQ semantics require approval. Do not treat this logical design as executable SQL.
 
 ## Document control
