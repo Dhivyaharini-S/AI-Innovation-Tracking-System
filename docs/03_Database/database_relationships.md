@@ -7,12 +7,13 @@ This document describes logical relationships for the proposed SQL Server model.
 - Users and Roles are many-to-many through UserRoles (required for multiple roles per user).
 - Users/Employees and Towers are many-to-many through EmployeeTowers.
 - EmployeeTowers must identify membership as Primary or Secondary and enforce exactly one primary tower for each employee.
-- Team and TeamMembers represent group assignment membership. The method for maintaining team membership and the Team Lead designation remains an open design decision.
+- Team and TeamMembers represent group assignment membership. An active team assignment stores TeamLeadUserId and uses a composite foreign key to ensure the selected lead is a member of that team. The service must additionally verify that the member is active and IsTeamLead = 1.
 
 ## 3. Innovation lifecycle
 - One user submits many Innovations; each Innovation has one submitting user.
 - One Innovation has many ApprovalHistory records, preserving each review/override/completion decision.
 - One Innovation has many ProgressUpdates.
+- One Innovation has many CompletionSubmissions; each stores the mandatory completion summary and PM review result. A Rework decision requires a reason.
 - One Innovation has many ExtensionRequests.
 - One Innovation has many Attachments, with attachment purpose/type distinguishing submission and completion evidence if required.
 - One Innovation has assignment history; only one assignment is active at a time.
@@ -36,10 +37,12 @@ An active assignment must reference either an individual employee or a team, but
 | User | Innovations submitted | 1-to-many |
 | Innovation | ApprovalHistory | 1-to-many |
 | Innovation | ProgressUpdates | 1-to-many |
+| Innovation | CompletionSubmissions | 1-to-many |
+| User | CompletionSubmissions (submitter/reviewer) | 1-to-many |
 | Innovation | ExtensionRequests | 1-to-many |
 | Innovation | Assignments | 1-to-many history; one active |
 | Innovation | Attachments | 1-to-many |
-| ReminderRule | NotificationLogs | 1-to-many (logical schedule relation) |
+| ReminderRule | NotificationLogs | 1-to-many (logical schedule relation; add ReminderRuleId to each log when exact rule-level traceability is required) |
 | Innovation | NotificationLogs | 1-to-many |
 
 ## 7. Referential integrity and deletion
