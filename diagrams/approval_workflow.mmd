@@ -1,15 +1,18 @@
 flowchart TD
   S[Submitted] --> TL[Tower Lead review]
-  TL --> D{Decision}
-  D -->|Request changes| MR[Modification requested]
-  MR --> EMP[Employee edits]
+  TL --> D{Tower Lead decision}
+  D -->|Request modification| MR[Modification requested]
+  MR --> EMP[Employee edits in permitted window]
   EMP --> TL
-  D -->|Reject with reason| RJ[Rejected]
-  RJ --> RS[Correction and resubmission]
+  D -->|Approve or reject| DEC[Record Tower Lead decision]
+  DEC --> OV{Innovation Manager overrides?}
+  OV -->|No| FINAL{Recorded decision}
+  OV -->|Yes| OVR[Record override of approval or rejection]
+  OVR --> FINAL
+  FINAL -->|Approved| AP[Approved]
+  FINAL -->|Rejected| RJ[Rejected with reason]
+  RJ --> RS[Employee may correct and resubmit within configured limit]
   RS --> TL
-  D -->|Approve| AP[Approved]
-  TL --> OV[Innovation Manager override option]
-  OV --> AP
   AP --> AS[Assignment]
   AS --> CS[Completion submitted]
   CS --> PM[Project Manager review]
