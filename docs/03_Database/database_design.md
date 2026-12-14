@@ -6,9 +6,9 @@ Design a normalized SQL Server relational database for identity, towers, innovat
 ## 2. Candidate entities
 | Entity/table (logical name) | Purpose | Notes |
 |---|---|---|
-| Users / Employees | User identity and employee profile | Define whether identity is ASP.NET Identity or custom user tables |
-| Roles | Six approved roles | Multi-role mapping required |
-| UserRoles | User-to-role many-to-many | Supports BQ-35 |
+| Users / Employees | ASP.NET Core Identity user plus employee profile | Map `IdentityUser<Guid>` explicitly to `dbo.Users`; store password hashes only |
+| Roles | Six approved roles | Guid-key Identity roles; map `IdentityRole<Guid>` explicitly |
+| UserRoles | User-to-role many-to-many | Custom Identity join entity; supports BQ-35 |
 | Towers | Seven technology towers | Primary and secondary membership |
 | EmployeeTowers | Employee-to-tower membership | Store membership type (primary/secondary) |
 | Innovations | Submission and current lifecycle state | Eight required fields and submitter reference |
@@ -20,10 +20,10 @@ Design a normalized SQL Server relational database for identity, towers, innovat
 | CompletionSubmissions | Completion summary and PM review cycle | Mandatory summary; PM approval or rework with reason |
 | ExtensionRequests | Deadline extension request/decision | Project Manager decision |
 | ReminderRules | Configurable common reminder schedule | Global schedule across towers/priorities |
-| NotificationLogs | Channel attempts and outcomes | Include retries/fallback/delivery status |
+| NotificationLogs | Channel attempts and outcomes | Includes nullable ReminderRuleId FK, retries/fallback/delivery status |
 | EscalationLogs | Overdue and delivery-failure escalation | Recipient and event tracking |
 | Attachments | Metadata and secure storage reference | Actual storage provider unresolved |
-| AuditLogs | Sensitive action history | Retention distinct from notification history |
+| AuditLogs | Sensitive action history | Generic entity reference; retention distinct from notification history |
 
 ## 3. Key relationship expectations
 - User ↔ Role: many-to-many.
@@ -44,7 +44,7 @@ Store password hashes through a secure identity framework; never store plaintext
 ## 6. Indexing candidates
 Evaluate indexes for innovation status/tower/submission date/deadline, assignment employee/team, progress history by innovation/time, notification due time/status, and report filter combinations. Final indexes require query-plan testing.
 
-## 7. Open schema decisions
+## 7. Authentication and operational configuration\n- `Users` contains the ASP.NET Core Identity security fields and profile fields; configure explicit EF Core table/property mappings for Guid keys.\n- `RefreshTokens` stores token hashes, expiry and revocation metadata; raw refresh tokens must never be stored.\n- `NotificationRetentionPolicies` stores configurable retention days for notification record categories. Retention jobs must not delete audit history under this policy.\n- `NotificationLogs.ReminderRuleId` links an actual notification attempt to the rule that generated it when applicable.\n\n## 9. Open schema decisions
 Final names/types, ASP.NET Core Identity Guid-key mapping and authentication tables, team membership, priority catalogue, status catalogue, attachment storage, audit retention, notification retention expiry behavior, reporting history and all unresolved BQ semantics require approval. Do not treat this logical design as executable SQL.
 
 ## Document control
