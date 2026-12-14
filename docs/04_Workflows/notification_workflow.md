@@ -14,12 +14,12 @@ Send automated follow-up messages independently of browser sessions, while check
 | Day 12 | Automated phone call |
 | Day 14 | WhatsApp + Email final reminder |
 | Day 15 | Manager alert |
-| Day 16 | Overdue escalation |
+| Day 16 | Overdue escalation to assigned employee and responsible manager (PDF) |
 
-One common schedule applies across towers and priorities. Day 15 target-period alert and Day 16 overdue escalation are distinct. Schedule is configurable.
+One common schedule applies across towers and priorities. Day 15 target-period alert and Day 16 overdue escalation are distinct. The PDF specifies the Day 16 employee + manager recipients; BQ-31 makes later escalation recipient(s) configurable. Schedule is configurable.
 
 ## 3. Pre-send checks
-Before every notification, verify: innovation is not completed; progress state; whether deadline has been extended; whether extension is pending; whether assignment changed; and whether the notification was already sent. Completed innovations stop all pending reminders.
+Before every notification, verify: innovation is not completed; whether the employee has updated progress; whether deadline has been extended; whether extension is pending; whether assignment changed; and whether the notification was already sent. Completed innovations stop all pending reminders.
 
 ## 4. Extension and assignment behavior
 Pending extension: normal reminders continue against existing deadline; pause overdue escalation only. Assignment change: preserve existing deadline and schedule; new assignee follows the existing schedule; do not restart.
