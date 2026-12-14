@@ -4,16 +4,29 @@ erDiagram
   USERS ||--o{ EMPLOYEE_TOWERS : member
   TOWERS ||--o{ EMPLOYEE_TOWERS : includes
   USERS ||--o{ INNOVATIONS : submits
+  TOWERS ||--o{ INNOVATIONS : categorizes
   INNOVATIONS ||--o{ ASSIGNMENTS : history
   TEAMS ||--o{ ASSIGNMENTS : assigned
   USERS ||--o{ ASSIGNMENTS : individual_assignee
-  INNOVATIONS ||--o{ PROGRESS_UPDATES : tracks
-  INNOVATIONS ||--o{ APPROVAL_HISTORY : reviewed
-  INNOVATIONS ||--o{ EXTENSION_REQUESTS : requests
-  INNOVATIONS ||--o{ ATTACHMENTS : contains
-  INNOVATIONS ||--o{ NOTIFICATION_LOGS : notifies
-  INNOVATIONS ||--o{ AUDIT_LOGS : audits
-  USERS ||--o{ TEAM_MEMBERS : joins
+  USERS ||--o{ ASSIGNMENTS : designated_team_lead
   TEAMS ||--o{ TEAM_MEMBERS : contains
+  USERS ||--o{ TEAM_MEMBERS : joins
+  INNOVATIONS ||--o{ PROGRESS_UPDATES : tracks
+  USERS ||--o{ PROGRESS_UPDATES : updates
+  INNOVATIONS ||--o{ APPROVAL_HISTORY : reviewed
+  USERS ||--o{ APPROVAL_HISTORY : decides
+  INNOVATIONS ||--o{ COMPLETION_SUBMISSIONS : completion_evidence
+  USERS ||--o{ COMPLETION_SUBMISSIONS : submits_completion
+  USERS ||--o{ COMPLETION_SUBMISSIONS : reviews_completion
+  INNOVATIONS ||--o{ EXTENSION_REQUESTS : requests
+  USERS ||--o{ EXTENSION_REQUESTS : requests_extension
+  INNOVATIONS ||--o{ ATTACHMENTS : contains
+  USERS ||--o{ ATTACHMENTS : uploads
+  REMINDER_RULES ||--o{ NOTIFICATION_LOGS : schedules
+  INNOVATIONS ||--o{ NOTIFICATION_LOGS : notifies
+  ASSIGNMENTS ||--o{ NOTIFICATION_LOGS : relates_to
   USERS ||--o{ NOTIFICATION_LOGS : recipient
+  INNOVATIONS ||--o{ ESCALATION_LOGS : escalates
+  USERS ||--o{ ESCALATION_LOGS : escalation_recipient
+  INNOVATIONS ||--o{ AUDIT_LOGS : audits
   USERS ||--o{ AUDIT_LOGS : actor
