@@ -16,7 +16,8 @@ Design a normalized SQL Server relational database for identity, towers, innovat
 | Teams | Team records | Team membership model remains to be defined |
 | TeamMembers | Team membership | Design details open |
 | ProgressUpdates | Manual progress history | Actor and timestamp |
-| ApprovalHistory | Review, rejection, override and completion decisions | Preserve reasons and decision actor |
+| ApprovalHistory | Review, rejection, override and workflow decisions | Preserve reasons and decision actor |
+| CompletionSubmissions | Completion summary and PM review cycle | Mandatory summary; PM approval or rework with reason |
 | ExtensionRequests | Deadline extension request/decision | Project Manager decision |
 | ReminderRules | Configurable common reminder schedule | Global schedule across towers/priorities |
 | NotificationLogs | Channel attempts and outcomes | Include retries/fallback/delivery status |
@@ -30,8 +31,8 @@ Design a normalized SQL Server relational database for identity, towers, innovat
 - Innovation → submitter: many-to-one user relationship.
 - Innovation → assignment history: one-to-many; exactly one active assignment at a time.
 - Active assignment: either one employee or one team, not both.
-- Team → designated Team Lead: one active designation for a team assignment; Team Lead is an existing user with a responsibility flag/relationship, not a role.
-- Innovation → progress updates, approval history, extension requests, attachments and audit events: one-to-many.
+- Team → designated Team Lead: one active designation for a team assignment; Team Lead is an existing user with a responsibility flag/relationship, not a role. The assignment stores the selected Team Lead and references team membership.
+- Innovation → progress updates, approval history, completion submissions, extension requests, attachments and audit events: one-to-many.
 - Notification schedule → notification attempts: one-to-many.
 
 ## 4. Data integrity
@@ -44,7 +45,7 @@ Store password hashes through a secure identity framework; never store plaintext
 Evaluate indexes for innovation status/tower/submission date/deadline, assignment employee/team, progress history by innovation/time, notification due time/status, and report filter combinations. Final indexes require query-plan testing.
 
 ## 7. Open schema decisions
-Final names/types, identity model, team membership, priority catalogue, status catalogue, attachment storage, audit retention, notification retention expiry behavior, reporting history and all unresolved BQ semantics require approval. Do not treat this logical design as executable SQL.
+Final names/types, ASP.NET Core Identity Guid-key mapping and authentication tables, team membership, priority catalogue, status catalogue, attachment storage, audit retention, notification retention expiry behavior, reporting history and all unresolved BQ semantics require approval. Do not treat this logical design as executable SQL.
 
 ## Document control
 
