@@ -12,6 +12,9 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+/* dbo.Users is the domain user/profile table. Before authentication implementation,
+   configure ASP.NET Core Identity with a Guid key and an explicit mapping strategy;
+   do not assume this table alone provides password hashing, lockout or refresh-token storage. */
 CREATE TABLE dbo.Users (
     UserId UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Users PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     UserName NVARCHAR(256) NOT NULL,
@@ -118,8 +121,10 @@ CREATE TABLE dbo.Innovations (
     RowVersion ROWVERSION NOT NULL,
     CONSTRAINT FK_Innovations_Towers FOREIGN KEY (TechnologyTowerId) REFERENCES dbo.Towers(TowerId),
     CONSTRAINT FK_Innovations_Submitter FOREIGN KEY (SubmittedByUserId) REFERENCES dbo.Users(UserId),
-    CONSTRAINT UQ_Innovations_InnovationNumber UNIQUE (InnovationNumber)
 );
+GO
+CREATE UNIQUE INDEX UX_Innovations_InnovationNumber_NotNull
+ON dbo.Innovations(InnovationNumber) WHERE InnovationNumber IS NOT NULL;
 GO
 
 CREATE TABLE dbo.Assignments (
@@ -127,6 +132,7 @@ CREATE TABLE dbo.Assignments (
     InnovationId UNIQUEIDENTIFIER NOT NULL,
     EmployeeUserId UNIQUEIDENTIFIER NULL,
     TeamId UNIQUEIDENTIFIER NULL,
+    TeamLeadUserId UNIQUEIDENTIFIER NULL,
     AssignedByUserId UNIQUEIDENTIFIER NOT NULL,
     AssignedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_Assignments_AssignedAtUtc DEFAULT (SYSUTCDATETIME()),
     EndedAtUtc DATETIME2(0) NULL,
@@ -134,10 +140,14 @@ CREATE TABLE dbo.Assignments (
     CONSTRAINT FK_Assignments_Innovations FOREIGN KEY (InnovationId) REFERENCES dbo.Innovations(InnovationId),
     CONSTRAINT FK_Assignments_Employee FOREIGN KEY (EmployeeUserId) REFERENCES dbo.Users(UserId),
     CONSTRAINT FK_Assignments_Team FOREIGN KEY (TeamId) REFERENCES dbo.Teams(TeamId),
+    CONSTRAINT FK_Assignments_TeamLeadMember FOREIGN KEY (TeamId, TeamLeadUserId) REFERENCES dbo.TeamMembers(TeamId, UserId),
     CONSTRAINT FK_Assignments_AssignedBy FOREIGN KEY (AssignedByUserId) REFERENCES dbo.Users(UserId),
     CONSTRAINT CK_Assignments_ExactlyOneTarget CHECK (
       (EmployeeUserId IS NOT NULL AND TeamId IS NULL) OR
       (EmployeeUserId IS NULL AND TeamId IS NOT NULL)),
+    CONSTRAINT CK_Assignments_TeamLeadTarget CHECK (
+      (TeamId IS NOT NULL AND TeamLeadUserId IS NOT NULL) OR
+      (TeamId IS NULL AND TeamLeadUserId IS NULL)),
     CONSTRAINT CK_Assignments_ActiveEndDate CHECK (
       (IsActive = 1 AND EndedAtUtc IS NULL) OR (IsActive = 0 AND EndedAtUtc IS NOT NULL))
 );
@@ -171,6 +181,31 @@ CREATE TABLE dbo.ApprovalHistory (
     CONSTRAINT FK_ApprovalHistory_Innovations FOREIGN KEY (InnovationId) REFERENCES dbo.Innovations(InnovationId),
     CONSTRAINT FK_ApprovalHistory_Actor FOREIGN KEY (ActorUserId) REFERENCES dbo.Users(UserId)
 );
+GO
+
+CREATE TABLE dbo.CompletionSubmissions (
+    CompletionSubmissionId UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_CompletionSubmissions PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    InnovationId UNIQUEIDENTIFIER NOT NULL,
+    SubmittedByUserId UNIQUEIDENTIFIER NOT NULL,
+    CompletionSummary NVARCHAR(MAX) NOT NULL,
+    SubmittedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_CompletionSubmissions_SubmittedAtUtc DEFAULT (SYSUTCDATETIME()),
+    ReviewStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_CompletionSubmissions_ReviewStatus DEFAULT (N'Pending'),
+    ReviewedByUserId UNIQUEIDENTIFIER NULL,
+    ReviewReason NVARCHAR(2000) NULL,
+    ReviewedAtUtc DATETIME2(0) NULL,
+    CONSTRAINT FK_CompletionSubmissions_Innovations FOREIGN KEY (InnovationId) REFERENCES dbo.Innovations(InnovationId),
+    CONSTRAINT FK_CompletionSubmissions_Submitter FOREIGN KEY (SubmittedByUserId) REFERENCES dbo.Users(UserId),
+    CONSTRAINT FK_CompletionSubmissions_Reviewer FOREIGN KEY (ReviewedByUserId) REFERENCES dbo.Users(UserId),
+    CONSTRAINT CK_CompletionSubmissions_ReviewStatus CHECK (ReviewStatus IN (N'Pending', N'Approved', N'Rework')),
+    CONSTRAINT CK_CompletionSubmissions_ReviewFields CHECK (
+      (ReviewStatus = N'Pending' AND ReviewedByUserId IS NULL AND ReviewedAtUtc IS NULL) OR
+      (ReviewStatus IN (N'Approved', N'Rework') AND ReviewedByUserId IS NOT NULL AND ReviewedAtUtc IS NOT NULL)),
+    CONSTRAINT CK_CompletionSubmissions_ReworkReason CHECK (
+      ReviewStatus <> N'Rework' OR NULLIF(LTRIM(RTRIM(ReviewReason)), N'') IS NOT NULL)
+);
+GO
+CREATE INDEX IX_CompletionSubmissions_InnovationSubmitted
+ON dbo.CompletionSubmissions(InnovationId, SubmittedAtUtc DESC);
 GO
 
 CREATE TABLE dbo.ExtensionRequests (
@@ -333,9 +368,10 @@ GO
  Review/implementation notes:
  1. Add the approved ASP.NET Core Identity tables or map Users to IdentityUser.
  2. Seed exactly the six approved roles and seven PDF tower names using reviewed migrations.
- 3. Add a transactionally enforced "at least one primary tower" rule for every active employee.
- 4. Enforce one active Team Lead before activating a team assignment.
- 5. Finalize status/category/impact/effort catalogues, retention jobs, audit policy,
+ 3. Configure ASP.NET Core Identity with a reviewed Guid-key user mapping; dbo.Users is currently a domain profile table, not a complete Identity store.
+ 4. Add a transactionally enforced "at least one primary tower" rule for every active employee.
+ 5. Enforce one active Team Lead before activating a team assignment.
+ 6. Finalize status/category/impact/effort catalogues, retention jobs, audit policy,
     notification schedule configuration and provider callback persistence.
- 6. Do not apply to production until reviewed and converted into EF Core migrations.
+ 7. Do not apply to production until reviewed and converted into EF Core migrations.
 */
