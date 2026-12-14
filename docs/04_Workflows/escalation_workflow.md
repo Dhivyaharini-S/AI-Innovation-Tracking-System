@@ -22,15 +22,19 @@ Event type, innovation reference, trigger date/time, configured rule, recipient,
 ## 6. Mermaid escalation flow
 ```mermaid
 flowchart TD
- A[Evaluate due deadline event] --> B{Extension pending?}
- B -->|Yes| C[Continue normal reminders; pause overdue escalation]
- B -->|No| D{Day 15 or later?}
- D -->|Day 15| E[Send manager alert]
- D -->|Day 16+| F[Send overdue escalation]
- F --> G[Resolve configured recipient]
- G --> H[Log escalation outcome]
- I[Notification delivery ultimately fails] --> J[Alert administrator and responsible manager]
- J --> K[Log delivery failure]
+ A[Evaluate reminder or deadline event] --> B{Extension decision pending?}
+ B -->|Yes| C[Continue normal reminders]
+ C --> D[Pause overdue escalation only]
+ B -->|No| E{Day 15 deadline alert?}
+ E -->|Yes| F[Send manager alert]
+ E -->|No| G{Day 16 or later?}
+ G -->|Yes| H[Notify assigned employee and responsible manager]
+ H --> I[Apply configured later escalation recipients if applicable]
+ G -->|No| J[Continue normal reminder schedule]
+ I --> K[Record escalation outcome]
+ F --> K
+ L[Notification delivery ultimately fails] --> M[Alert administrator and responsible manager]
+ M --> N[Log delivery failure]
 ```
 
 ## 7. Open points
