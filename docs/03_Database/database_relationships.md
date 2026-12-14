@@ -22,10 +22,10 @@ This document describes logical relationships for the proposed SQL Server model.
 An active assignment must reference either an individual employee or a team, but not both. A team assignment must identify one designated Team Lead. Avoid a schema that permits both foreign keys to be populated simultaneously. The exact SQL constraint strategy should be validated against the chosen relational design.
 
 ## 5. Notification and audit relationships
-- ReminderRules define schedule/configuration; NotificationLogs record each actual attempt.
+- ReminderRules define schedule/configuration; NotificationLogs record each actual attempt and may reference the originating rule through nullable `ReminderRuleId`.
 - NotificationLogs may reference Innovation and the relevant assignment/recipient.
 - EscalationLogs record escalation event, trigger, recipient and outcome.
-- AuditLogs record actor/action/target/time; do not assume notification-history retention automatically applies to audit logs.
+- AuditLogs record actor/action/target/time through a generic entity name and identifier; they do not have a direct Innovation foreign key. Do not assume notification-history retention automatically applies to audit logs.
 
 ## 6. Cardinality summary
 | Parent | Child | Cardinality |
@@ -45,7 +45,7 @@ An active assignment must reference either an individual employee or a team, but
 | ReminderRule | NotificationLogs | 1-to-many (logical schedule relation; add ReminderRuleId to each log when exact rule-level traceability is required) |
 | Innovation | NotificationLogs | 1-to-many |
 
-## 7. Referential integrity and deletion
+## 7. Authentication and retention\n- `Users`, `Roles` and `UserRoles` are intended to be explicitly mapped to ASP.NET Core Identity with Guid keys; this requires a custom Identity join entity for the additional assignment metadata.\n- `RefreshTokens` stores token hashes only and references Users. Rotation, expiry and revocation are enforced by the authentication service.\n- `NotificationRetentionPolicies` controls notification-history categories only; audit-log retention is a separate policy decision.\n\n## 8. Referential integrity and deletion
 Prefer deactivation/soft-delete for referenced business entities where audit history must remain. Define retention and deletion rules before production. User deletion, tower deactivation and historical reporting behavior are not yet specified.
 
 ## Document control
