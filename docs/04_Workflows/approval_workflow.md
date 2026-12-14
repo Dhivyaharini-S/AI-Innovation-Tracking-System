@@ -19,22 +19,26 @@ Employee or designated Team Lead submits completion summary and optional evidenc
 ## 5. Mermaid approval diagram
 ```mermaid
 flowchart TD
- A[Submitted] --> B[Tower Lead review]
- B --> C{Tower Lead decision}
- C -->|Request changes| D[Modification requested]
- D --> A
- C -->|Reject with reason| E[Rejected]
- E --> F[Correct and resubmit]
- F --> B
- C -->|Approve| G[Approved]
- C -->|Decision overridden| H[Innovation Manager override]
- H --> G
- G --> I[Assignment and delivery]
- I --> J[Completion submitted]
- J --> K[Project Manager review]
- K --> L{Decision}
- L -->|Return with reason| I
- L -->|Approve| M[Completed]
+ S[Submitted] --> TL[Tower Lead review]
+ TL --> D{Tower Lead decision}
+ D -->|Request modification| MR[Modification requested]
+ MR --> EMP[Employee edits in permitted window]
+ EMP --> TL
+ D -->|Approve or reject| DEC[Record Tower Lead decision]
+ DEC --> OV{Innovation Manager overrides?}
+ OV -->|No| FINAL{Recorded decision}
+ OV -->|Yes| OVR[Record override of approval or rejection]
+ OVR --> FINAL
+ FINAL -->|Approved| AP[Approved]
+ FINAL -->|Rejected| RJ[Rejected with reason]
+ RJ --> RS[Employee may correct and resubmit within configured limit]
+ RS --> TL
+ AP --> AS[Assignment]
+ AS --> CS[Completion submitted]
+ CS --> PM[Project Manager review]
+ PM --> FD{Final decision}
+ FD -->|Return with reason| AS
+ FD -->|Approve| DONE[Completed]
 ```
 
 ## 6. Control requirements
