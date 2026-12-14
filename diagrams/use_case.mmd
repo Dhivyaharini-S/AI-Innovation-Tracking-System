@@ -1,12 +1,12 @@
 flowchart LR
   EMP[Employee] --> SUB((Submit Innovation))
   EMP --> PROG((Update Progress))
-  EMP --> EXT((Request Extension))
+  REQ[Eligible extension requester - eligibility to confirm] --> EXT((Request Extension))
   EMP --> COMP((Submit Completion))
   TL[Tower Lead] --> REV((Review Submission))
   TL --> ASSIGN((Manage Assignment))
-  IM[Innovation Manager] --> OVERRIDE((Override Review))
-  IM --> CONFIG((Configure Notifications))
+  IM[Innovation Manager] --> OVERRIDE((Override Approval or Rejection))
+  IM --> CONFIG((Configure Reminders and Notifications))
   IM --> ASSIGN
   PM[Project Manager] --> EXTDEC((Decide Extension))
   PM --> FINAL((Final Completion Review))
