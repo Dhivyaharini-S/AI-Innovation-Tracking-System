@@ -1,38 +1,56 @@
 /*
  AI Innovation Tracking & Automated Follow-up Management System
- SQL Server logical baseline schema — DRAFT, NOT PRODUCTION-APPROVED.
+ SQL Server 2025 baseline schema — DRAFT, intended for an empty project database.
 
  Source: original project PDF and BQ-01 to BQ-46.
- This DDL creates a proposed relational baseline. Review names, types, indexes,
- retention, identity integration and migration strategy before applying.
- No passwords, secrets or provider credentials belong in these tables.
+ This DDL creates a proposed relational baseline. Review unresolved business rules and test in a disposable database before applying.
+ This script is a one-time baseline for an empty database; do not rerun after partial success.
+ No plaintext passwords, refresh tokens, secrets or provider credentials belong in these tables.
 */
 
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-/* dbo.Users is the domain user/profile table. Before authentication implementation,
-   configure ASP.NET Core Identity with a Guid key and an explicit mapping strategy;
-   do not assume this table alone provides password hashing, lockout or refresh-token storage. */
+/* dbo.Users is designed to be mapped to a custom ASP.NET Core Identity user
+   (IdentityUser<Guid>) by explicitly mapping Identity's Id property to UserId.
+   dbo.Roles and dbo.UserRoles likewise require explicit Identity model mapping.
+   PasswordHash stores only the Identity password hash; never plaintext passwords. */
 CREATE TABLE dbo.Users (
     UserId UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Users PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     UserName NVARCHAR(256) NOT NULL,
+    NormalizedUserName NVARCHAR(256) NOT NULL,
     Email NVARCHAR(320) NOT NULL,
-    DisplayName NVARCHAR(200) NOT NULL,
+    NormalizedEmail NVARCHAR(320) NOT NULL,
+    EmailConfirmed BIT NOT NULL CONSTRAINT DF_Users_EmailConfirmed DEFAULT (0),
+    PasswordHash NVARCHAR(MAX) NULL,
+    SecurityStamp NVARCHAR(MAX) NULL,
+    ConcurrencyStamp NVARCHAR(MAX) NULL,
     PhoneNumber NVARCHAR(40) NULL,
+    PhoneNumberConfirmed BIT NOT NULL CONSTRAINT DF_Users_PhoneConfirmed DEFAULT (0),
+    TwoFactorEnabled BIT NOT NULL CONSTRAINT DF_Users_TwoFactorEnabled DEFAULT (0),
+    LockoutEnd DATETIMEOFFSET(0) NULL,
+    LockoutEnabled BIT NOT NULL CONSTRAINT DF_Users_LockoutEnabled DEFAULT (1),
+    AccessFailedCount INT NOT NULL CONSTRAINT DF_Users_AccessFailedCount DEFAULT (0),
+    DisplayName NVARCHAR(200) NOT NULL,
     IsActive BIT NOT NULL CONSTRAINT DF_Users_IsActive DEFAULT (1),
+    PasswordChangedAtUtc DATETIME2(0) NULL,
     CreatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_Users_CreatedAtUtc DEFAULT (SYSUTCDATETIME()),
     UpdatedAtUtc DATETIME2(0) NULL,
     CONSTRAINT UQ_Users_UserName UNIQUE (UserName),
-    CONSTRAINT UQ_Users_Email UNIQUE (Email)
+    CONSTRAINT UQ_Users_NormalizedUserName UNIQUE (NormalizedUserName),
+    CONSTRAINT UQ_Users_Email UNIQUE (Email),
+    CONSTRAINT CK_Users_AccessFailedCount CHECK (AccessFailedCount >= 0)
 );
 GO
 
 CREATE TABLE dbo.Roles (
-    RoleId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Roles PRIMARY KEY,
+    RoleId UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Roles PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     RoleName NVARCHAR(80) NOT NULL,
+    NormalizedRoleName NVARCHAR(80) NOT NULL,
+    ConcurrencyStamp NVARCHAR(MAX) NULL,
     CONSTRAINT UQ_Roles_RoleName UNIQUE (RoleName),
+    CONSTRAINT UQ_Roles_NormalizedRoleName UNIQUE (NormalizedRoleName),
     CONSTRAINT CK_Roles_ApprovedNames CHECK (RoleName IN
       (N'Super Admin', N'Innovation Manager', N'Tower Lead', N'Employee', N'Project Manager', N'Management'))
 );
@@ -40,7 +58,7 @@ GO
 
 CREATE TABLE dbo.UserRoles (
     UserId UNIQUEIDENTIFIER NOT NULL,
-    RoleId INT NOT NULL,
+    RoleId UNIQUEIDENTIFIER NOT NULL,
     AssignedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_UserRoles_AssignedAtUtc DEFAULT (SYSUTCDATETIME()),
     AssignedByUserId UNIQUEIDENTIFIER NULL,
     CONSTRAINT PK_UserRoles PRIMARY KEY (UserId, RoleId),
@@ -120,7 +138,7 @@ CREATE TABLE dbo.Innovations (
     TargetCompletionDate DATE NULL,
     RowVersion ROWVERSION NOT NULL,
     CONSTRAINT FK_Innovations_Towers FOREIGN KEY (TechnologyTowerId) REFERENCES dbo.Towers(TowerId),
-    CONSTRAINT FK_Innovations_Submitter FOREIGN KEY (SubmittedByUserId) REFERENCES dbo.Users(UserId),
+    CONSTRAINT FK_Innovations_Submitter FOREIGN KEY (SubmittedByUserId) REFERENCES dbo.Users(UserId)
 );
 GO
 CREATE UNIQUE INDEX UX_Innovations_InnovationNumber_NotNull
@@ -222,7 +240,10 @@ CREATE TABLE dbo.ExtensionRequests (
     CONSTRAINT FK_ExtensionRequests_Innovations FOREIGN KEY (InnovationId) REFERENCES dbo.Innovations(InnovationId),
     CONSTRAINT FK_ExtensionRequests_Requester FOREIGN KEY (RequestedByUserId) REFERENCES dbo.Users(UserId),
     CONSTRAINT FK_ExtensionRequests_Decider FOREIGN KEY (DecidedByUserId) REFERENCES dbo.Users(UserId),
-    CONSTRAINT CK_ExtensionRequests_Decision CHECK (Decision IN (N'Pending', N'Approved', N'Rejected'))
+    CONSTRAINT CK_ExtensionRequests_Decision CHECK (Decision IN (N'Pending', N'Approved', N'Rejected')),
+    CONSTRAINT CK_ExtensionRequests_DecisionFields CHECK (
+      (Decision = N'Pending' AND DecidedByUserId IS NULL AND DecidedAtUtc IS NULL) OR
+      (Decision IN (N'Approved', N'Rejected') AND DecidedByUserId IS NOT NULL AND DecidedAtUtc IS NOT NULL))
 );
 GO
 
@@ -237,8 +258,9 @@ CREATE TABLE dbo.ReminderRules (
     CONSTRAINT CK_ReminderRules_DayOffset CHECK (DayOffset >= 0),
     CONSTRAINT CK_ReminderRules_Type CHECK (RuleType IN (N'Reminder', N'ManagerAlert', N'OverdueEscalation')),
     CONSTRAINT CK_ReminderRules_Channel CHECK (Channel IS NULL OR Channel IN (N'WhatsApp', N'Email', N'Phone', N'ManagerAlert')),
+    CONSTRAINT UQ_ReminderRules_RuleName UNIQUE (RuleName),
     CONSTRAINT CK_ReminderRules_ChannelByType CHECK (
-      (RuleType = N'Reminder' AND Channel IN (N'WhatsApp', N'Email', N'Phone')) OR
+      (RuleType = N'Reminder' AND Channel IS NOT NULL AND Channel IN (N'WhatsApp', N'Email', N'Phone')) OR
       (RuleType = N'ManagerAlert' AND Channel = N'ManagerAlert') OR
       (RuleType = N'OverdueEscalation' AND Channel IS NULL))
 );
@@ -248,6 +270,7 @@ CREATE TABLE dbo.NotificationLogs (
     NotificationLogId BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_NotificationLogs PRIMARY KEY,
     InnovationId UNIQUEIDENTIFIER NULL,
     AssignmentId UNIQUEIDENTIFIER NULL,
+    ReminderRuleId INT NULL,
     RecipientUserId UNIQUEIDENTIFIER NULL,
     Channel NVARCHAR(20) NOT NULL,
     EventKey NVARCHAR(200) NOT NULL,
@@ -259,6 +282,7 @@ CREATE TABLE dbo.NotificationLogs (
     CreatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_NotificationLogs_CreatedAtUtc DEFAULT (SYSUTCDATETIME()),
     CONSTRAINT FK_NotificationLogs_Innovations FOREIGN KEY (InnovationId) REFERENCES dbo.Innovations(InnovationId),
     CONSTRAINT FK_NotificationLogs_Assignments FOREIGN KEY (AssignmentId) REFERENCES dbo.Assignments(AssignmentId),
+    CONSTRAINT FK_NotificationLogs_ReminderRules FOREIGN KEY (ReminderRuleId) REFERENCES dbo.ReminderRules(ReminderRuleId),
     CONSTRAINT FK_NotificationLogs_Recipients FOREIGN KEY (RecipientUserId) REFERENCES dbo.Users(UserId),
     CONSTRAINT CK_NotificationLogs_Channel CHECK (Channel IN (N'WhatsApp', N'Email', N'Phone', N'ManagerAlert')),
     CONSTRAINT CK_NotificationLogs_Attempt CHECK (AttemptNumber >= 1)
@@ -266,6 +290,38 @@ CREATE TABLE dbo.NotificationLogs (
 GO
 CREATE UNIQUE INDEX UX_NotificationLogs_EventAttempt
 ON dbo.NotificationLogs(EventKey, AttemptNumber);
+GO
+
+CREATE TABLE dbo.RefreshTokens (
+    RefreshTokenId UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_RefreshTokens PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    TokenHash NVARCHAR(500) NOT NULL,
+    ExpiresAtUtc DATETIME2(0) NOT NULL,
+    CreatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_RefreshTokens_CreatedAtUtc DEFAULT (SYSUTCDATETIME()),
+    RevokedAtUtc DATETIME2(0) NULL,
+    ReplacedByTokenHash NVARCHAR(500) NULL,
+    CreatedByIp NVARCHAR(64) NULL,
+    RevokedByIp NVARCHAR(64) NULL,
+    CONSTRAINT FK_RefreshTokens_Users FOREIGN KEY (UserId) REFERENCES dbo.Users(UserId),
+    CONSTRAINT UQ_RefreshTokens_TokenHash UNIQUE (TokenHash),
+    CONSTRAINT CK_RefreshTokens_Expiry CHECK (ExpiresAtUtc > CreatedAtUtc)
+);
+GO
+CREATE INDEX IX_RefreshTokens_UserExpiry
+ON dbo.RefreshTokens(UserId, ExpiresAtUtc);
+GO
+
+CREATE TABLE dbo.NotificationRetentionPolicies (
+    RetentionPolicyId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_NotificationRetentionPolicies PRIMARY KEY,
+    RecordCategory NVARCHAR(40) NOT NULL,
+    RetentionDays INT NOT NULL,
+    IsEnabled BIT NOT NULL CONSTRAINT DF_NotificationRetentionPolicies_IsEnabled DEFAULT (1),
+    UpdatedByUserId UNIQUEIDENTIFIER NULL,
+    UpdatedAtUtc DATETIME2(0) NOT NULL CONSTRAINT DF_NotificationRetentionPolicies_UpdatedAtUtc DEFAULT (SYSUTCDATETIME()),
+    CONSTRAINT UQ_NotificationRetentionPolicies_Category UNIQUE (RecordCategory),
+    CONSTRAINT CK_NotificationRetentionPolicies_Days CHECK (RetentionDays > 0),
+    CONSTRAINT FK_NotificationRetentionPolicies_UpdatedBy FOREIGN KEY (UpdatedByUserId) REFERENCES dbo.Users(UserId)
+);
 GO
 
 CREATE TABLE dbo.EscalationLogs (
@@ -312,14 +368,15 @@ GO
 
  
 /* Idempotent baseline reference data from the PDF and BQ-24.
-   These are initial defaults; the reminder schedule remains configurable. */
-INSERT INTO dbo.Roles (RoleName)
-SELECT v.RoleName
+   These are initial defaults; the reminder schedule remains configurable.
+   Identity roles use Guid keys; EF Core Identity must be explicitly mapped to these tables. */
+INSERT INTO dbo.Roles (RoleName, NormalizedRoleName, ConcurrencyStamp)
+SELECT v.RoleName, UPPER(v.RoleName), CONVERT(NVARCHAR(36), NEWID())
 FROM (VALUES
  (N'Super Admin'), (N'Innovation Manager'), (N'Tower Lead'),
  (N'Employee'), (N'Project Manager'), (N'Management')
 ) AS v(RoleName)
-WHERE NOT EXISTS (SELECT 1 FROM dbo.Roles r WHERE r.RoleName = v.RoleName);
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Roles r WHERE r.NormalizedRoleName = UPPER(v.RoleName));
 GO
 
 INSERT INTO dbo.Towers (TowerName)
@@ -360,18 +417,38 @@ GO
 CREATE INDEX IX_ProgressUpdates_InnovationCreated
 ON dbo.ProgressUpdates(InnovationId, CreatedAtUtc DESC);
 GO
+CREATE UNIQUE INDEX UX_CompletionSubmissions_OnePendingPerInnovation
+ON dbo.CompletionSubmissions(InnovationId)
+WHERE ReviewStatus = N'Pending';
+GO
+CREATE UNIQUE INDEX UX_ExtensionRequests_OnePendingPerInnovation
+ON dbo.ExtensionRequests(InnovationId)
+WHERE Decision = N'Pending';
+GO
 CREATE INDEX IX_NotificationLogs_InnovationCreated
 ON dbo.NotificationLogs(InnovationId, CreatedAtUtc DESC);
+GO
+CREATE INDEX IX_NotificationLogs_RuleCreated
+ON dbo.NotificationLogs(ReminderRuleId, CreatedAtUtc DESC)
+WHERE ReminderRuleId IS NOT NULL;
 GO
 
 /*
  Review/implementation notes:
- 1. Add the approved ASP.NET Core Identity tables or map Users to IdentityUser.
- 2. Seed exactly the six approved roles and seven PDF tower names using reviewed migrations.
- 3. Configure ASP.NET Core Identity with a reviewed Guid-key user mapping; dbo.Users is currently a domain profile table, not a complete Identity store.
- 4. Add a transactionally enforced "at least one primary tower" rule for every active employee.
- 5. Enforce one active Team Lead before activating a team assignment.
- 6. Finalize status/category/impact/effort catalogues, retention jobs, audit policy,
-    notification schedule configuration and provider callback persistence.
- 7. Do not apply to production until reviewed and converted into EF Core migrations.
+ 1. Map ASP.NET Core Identity explicitly: IdentityUser<Guid> to dbo.Users, IdentityRole<Guid> to dbo.Roles,
+    and a custom IdentityUserRole<Guid> join entity to dbo.UserRoles. Map Identity properties
+    to UserId, RoleId, RoleName and NormalizedRoleName as appropriate.
+ 2. Configure Identity password hashing, lockout, password-expiration policy and refresh-token rotation.
+    RefreshTokens stores only token hashes; enforce revocation and rotation in the API.
+ 3. Seed exactly the six approved roles and seven PDF tower names using reviewed EF Core migrations.
+ 4. Enforce at least one primary tower for each active employee transactionally in the service layer.
+ 5. Before activating a team assignment, transactionally verify the selected Team Lead is an active
+    member and has IsTeamLead = 1. The filtered index prevents multiple active leads but does not
+    enforce the existence of a lead.
+ 6. Restrict completion/extension decisions to Project Managers and enforce all role/tower scopes in APIs.
+ 7. Configure retention jobs for NotificationRetentionPolicies; do not apply these policies to AuditLogs.
+ 8. Finalize status/category/impact/effort catalogues, notification retry settings, time zone,
+    calendar/holiday rules, provider callbacks and unresolved BQ semantics.
+ 9. Run this baseline only once in a new empty database. For repeatable deployment, generate and test
+    EF Core migrations from the reviewed model. This script has not yet been executed on SQL Server.
 */
