@@ -5,8 +5,8 @@ Distinguish (a) deadline/overdue escalation from (b) notification-delivery failu
 
 ## 2. Deadline escalation
 - Day 15: manager alert in the initial schedule.
-- Day 16: overdue escalation; this is after the 15-day target period.
-- Later escalation recipient(s) are configurable.
+- Day 16: overdue escalation to the assigned employee and responsible manager, as specified in the PDF; this is after the 15-day target period.
+- Any later escalation recipient(s) are configurable under BQ-31.
 - Calendar-day or working-day calculation and holiday calendar are configurable.
 - System time zone is configurable.
 
