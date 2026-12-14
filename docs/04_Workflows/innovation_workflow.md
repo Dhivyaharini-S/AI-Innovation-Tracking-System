@@ -25,22 +25,25 @@ Employee or Team Lead submits mandatory completion summary and optional attachme
 ```mermaid
 flowchart TD
  A[Employee submits innovation] --> B[Validate eight mandatory fields]
- B --> C[Flag possible duplicates]
+ B --> C[Possible duplicate screening]
  C --> D[Tower Lead review]
- D --> E{Decision}
+ D --> E{Tower Lead decision}
  E -->|Modification requested| F[Employee edits in permitted window]
  F --> D
- E -->|Rejected with reason| G[Employee may correct and resubmit]
- G --> D
- E -->|Approved| H[Innovation Manager may override decision]
- H --> I[Assign one employee OR one team]
- I --> J[Set target date and monitor progress]
- J --> K{Completion submitted?}
- K -->|No| J
- K -->|Yes| L[Project Manager review]
- L --> M{Final decision}
- M -->|Return with reason| J
- M -->|Approve| N[Mark Completed]
+ E -->|Approve or reject| G[Record Tower Lead decision]
+ G --> H{Innovation Manager overrides?}
+ H -->|Yes| I[Record override decision]
+ H -->|No| J{Final decision}
+ I --> J
+ J -->|Rejected with reason| K[Employee may correct and resubmit within configured limit]
+ K --> D
+ J -->|Approved| L[Assign one employee OR one team]
+ L --> M[Progress tracking and reminders]
+ M --> N[Completion summary submitted]
+ N --> O[Project Manager final review]
+ O --> P{Decision}
+ P -->|Return with reason| M
+ P -->|Approve| Q[Completed]
 ```
 
 ## 7. Open workflow details
