@@ -195,11 +195,17 @@ CREATE TABLE dbo.ReminderRules (
     ReminderRuleId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ReminderRules PRIMARY KEY,
     RuleName NVARCHAR(120) NOT NULL,
     DayOffset INT NOT NULL,
-    Channel NVARCHAR(20) NOT NULL,
+    RuleType NVARCHAR(30) NOT NULL,
+    Channel NVARCHAR(20) NULL,
     IsEnabled BIT NOT NULL CONSTRAINT DF_ReminderRules_IsEnabled DEFAULT (1),
     SortOrder INT NOT NULL,
     CONSTRAINT CK_ReminderRules_DayOffset CHECK (DayOffset >= 0),
-    CONSTRAINT CK_ReminderRules_Channel CHECK (Channel IN (N'WhatsApp', N'Email', N'Phone', N'ManagerAlert'))
+    CONSTRAINT CK_ReminderRules_Type CHECK (RuleType IN (N'Reminder', N'ManagerAlert', N'OverdueEscalation')),
+    CONSTRAINT CK_ReminderRules_Channel CHECK (Channel IS NULL OR Channel IN (N'WhatsApp', N'Email', N'Phone', N'ManagerAlert')),
+    CONSTRAINT CK_ReminderRules_ChannelByType CHECK (
+      (RuleType = N'Reminder' AND Channel IN (N'WhatsApp', N'Email', N'Phone')) OR
+      (RuleType = N'ManagerAlert' AND Channel = N'ManagerAlert') OR
+      (RuleType = N'OverdueEscalation' AND Channel IS NULL))
 );
 GO
 
@@ -269,6 +275,44 @@ CREATE TABLE dbo.AuditLogs (
 );
 GO
 
+ 
+/* Idempotent baseline reference data from the PDF and BQ-24.
+   These are initial defaults; the reminder schedule remains configurable. */
+INSERT INTO dbo.Roles (RoleName)
+SELECT v.RoleName
+FROM (VALUES
+ (N'Super Admin'), (N'Innovation Manager'), (N'Tower Lead'),
+ (N'Employee'), (N'Project Manager'), (N'Management')
+) AS v(RoleName)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Roles r WHERE r.RoleName = v.RoleName);
+GO
+
+INSERT INTO dbo.Towers (TowerName)
+SELECT v.TowerName
+FROM (VALUES
+ (N'Application Development'), (N'Quality Assurance'), (N'DevOps'),
+ (N'Data Engineering'), (N'Infrastructure Management'),
+ (N'Cyber Security'), (N'AI and Automation')
+) AS v(TowerName)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.Towers t WHERE t.TowerName = v.TowerName);
+GO
+
+INSERT INTO dbo.ReminderRules (RuleName, DayOffset, RuleType, Channel, SortOrder)
+SELECT v.RuleName, v.DayOffset, v.RuleType, v.Channel, v.SortOrder
+FROM (VALUES
+ (N'Day 1 assignment confirmation', 1, N'Reminder', N'WhatsApp', 1),
+ (N'Day 3 progress reminder', 3, N'Reminder', N'WhatsApp', 2),
+ (N'Day 5 follow-up reminder', 5, N'Reminder', N'Email', 3),
+ (N'Day 8 progress update request', 8, N'Reminder', N'WhatsApp', 4),
+ (N'Day 10 formal reminder', 10, N'Reminder', N'Email', 5),
+ (N'Day 12 personal follow-up', 12, N'Reminder', N'Phone', 6),
+ (N'Day 14 final reminder WhatsApp', 14, N'Reminder', N'WhatsApp', 7),
+ (N'Day 14 final reminder Email', 14, N'Reminder', N'Email', 8),
+ (N'Day 15 manager deadline alert', 15, N'ManagerAlert', N'ManagerAlert', 9),
+ (N'Day 16 overdue escalation', 16, N'OverdueEscalation', NULL, 10)
+) AS v(RuleName, DayOffset, RuleType, Channel, SortOrder)
+WHERE NOT EXISTS (SELECT 1 FROM dbo.ReminderRules r WHERE r.RuleName = v.RuleName);
+GO
 CREATE INDEX IX_Innovations_TowerStatusDeadline
 ON dbo.Innovations(TechnologyTowerId, CurrentStatus, TargetCompletionDate);
 GO
