@@ -29,5 +29,9 @@ erDiagram
   INNOVATIONS ||--o{ ESCALATION_LOGS : escalates
   USERS ||--o{ ESCALATION_LOGS : escalation_recipient
   USERS ||--o{ REFRESH_TOKENS : owns
+  USERS ||--o{ USER_CLAIMS : has
+  USERS ||--o{ USER_LOGINS : has
+  USERS ||--o{ USER_TOKENS : has
+  ROLES ||--o{ ROLE_CLAIMS : has
   USERS ||--o{ NOTIFICATION_RETENTION_POLICIES : configures
   USERS ||--o{ AUDIT_LOGS : actor
