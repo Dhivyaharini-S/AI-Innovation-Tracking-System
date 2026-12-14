@@ -1,16 +1,16 @@
 flowchart TD
-  A[Scheduler detects due event] --> B[Reload current state]
+  A[Scheduler detects due event] --> B[Reload current innovation, progress, deadline, extension and assignment state]
   B --> C{Completed?}
-  C -->|Yes| STOP[Stop pending reminders]
-  C -->|No| D{Extension pending and overdue event?}
-  D -->|Yes| PAUSE[Pause overdue escalation only]
-  D -->|No| E{Already sent?}
+  C -->|Yes| STOP[Stop all pending reminders]
+  C -->|No| D{Pending extension and event is overdue escalation?}
+  D -->|Yes| PAUSE[Pause overdue escalation only; continue normal reminders]
+  D -->|No| E{Already sent for this event?}
   E -->|Yes| SKIP[Skip duplicate]
-  E -->|No| F{Channel}
+  E -->|No| F{Due channel}
   F -->|WhatsApp| W[Send WhatsApp]
   W --> S{Success?}
   S -->|Yes| LOG[Record result]
-  S -->|No| R[Retry configured count and interval]
+  S -->|No| R[Retry using configured count and interval]
   R --> X{Retries exhausted?}
   X -->|No| W
   X -->|Yes| EM[Email fallback]
