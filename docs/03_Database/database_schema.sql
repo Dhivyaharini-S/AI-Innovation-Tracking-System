@@ -12,9 +12,9 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-/* dbo.Users is designed to be mapped to a custom ASP.NET Core Identity user
-   (IdentityUser<Guid>) by explicitly mapping Identity's Id property to UserId.
-   dbo.Roles and dbo.UserRoles likewise require explicit Identity model mapping.
+/* ASP.NET Core Identity Guid-key store schema. Map IdentityUser<Guid>, IdentityRole<Guid>,
+   IdentityUserRole<Guid> and the standard claim/login/token entities to these tables.
+   Custom property names (UserId, RoleId, RoleName) require explicit EF Core mappings.
    PasswordHash stores only the Identity password hash; never plaintext passwords. */
 CREATE TABLE dbo.Users (
     UserId UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_Users PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
@@ -66,6 +66,50 @@ CREATE TABLE dbo.UserRoles (
     CONSTRAINT FK_UserRoles_Roles FOREIGN KEY (RoleId) REFERENCES dbo.Roles(RoleId),
     CONSTRAINT FK_UserRoles_AssignedBy FOREIGN KEY (AssignedByUserId) REFERENCES dbo.Users(UserId)
 );
+GO
+
+CREATE TABLE dbo.UserClaims (
+    Id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_UserClaims PRIMARY KEY,
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    ClaimType NVARCHAR(MAX) NULL,
+    ClaimValue NVARCHAR(MAX) NULL,
+    CONSTRAINT FK_UserClaims_Users FOREIGN KEY (UserId) REFERENCES dbo.Users(UserId) ON DELETE CASCADE
+);
+GO
+CREATE INDEX IX_UserClaims_UserId ON dbo.UserClaims(UserId);
+GO
+
+CREATE TABLE dbo.UserLogins (
+    LoginProvider NVARCHAR(128) NOT NULL,
+    ProviderKey NVARCHAR(128) NOT NULL,
+    ProviderDisplayName NVARCHAR(MAX) NULL,
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    CONSTRAINT PK_UserLogins PRIMARY KEY (LoginProvider, ProviderKey),
+    CONSTRAINT FK_UserLogins_Users FOREIGN KEY (UserId) REFERENCES dbo.Users(UserId) ON DELETE CASCADE
+);
+GO
+CREATE INDEX IX_UserLogins_UserId ON dbo.UserLogins(UserId);
+GO
+
+CREATE TABLE dbo.UserTokens (
+    UserId UNIQUEIDENTIFIER NOT NULL,
+    LoginProvider NVARCHAR(128) NOT NULL,
+    Name NVARCHAR(128) NOT NULL,
+    Value NVARCHAR(MAX) NULL,
+    CONSTRAINT PK_UserTokens PRIMARY KEY (UserId, LoginProvider, Name),
+    CONSTRAINT FK_UserTokens_Users FOREIGN KEY (UserId) REFERENCES dbo.Users(UserId) ON DELETE CASCADE
+);
+GO
+
+CREATE TABLE dbo.RoleClaims (
+    Id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_RoleClaims PRIMARY KEY,
+    RoleId UNIQUEIDENTIFIER NOT NULL,
+    ClaimType NVARCHAR(MAX) NULL,
+    ClaimValue NVARCHAR(MAX) NULL,
+    CONSTRAINT FK_RoleClaims_Roles FOREIGN KEY (RoleId) REFERENCES dbo.Roles(RoleId) ON DELETE CASCADE
+);
+GO
+CREATE INDEX IX_RoleClaims_RoleId ON dbo.RoleClaims(RoleId);
 GO
 
 CREATE TABLE dbo.Towers (
@@ -436,8 +480,10 @@ GO
 /*
  Review/implementation notes:
  1. Map ASP.NET Core Identity explicitly: IdentityUser<Guid> to dbo.Users, IdentityRole<Guid> to dbo.Roles,
-    and a custom IdentityUserRole<Guid> join entity to dbo.UserRoles. Map Identity properties
-    to UserId, RoleId, RoleName and NormalizedRoleName as appropriate.
+    IdentityUserRole<Guid> to dbo.UserRoles, IdentityUserClaim<Guid> to dbo.UserClaims,
+    IdentityUserLogin<Guid> to dbo.UserLogins, IdentityUserToken<Guid> to dbo.UserTokens,
+    and IdentityRoleClaim<Guid> to dbo.RoleClaims. Configure explicit column/property mappings
+    for custom key and role-name columns, and configure the UserRoles composite key.
  2. Configure Identity password hashing, lockout, password-expiration policy and refresh-token rotation.
     RefreshTokens stores only token hashes; enforce revocation and rotation in the API.
  3. Seed exactly the six approved roles and seven PDF tower names using reviewed EF Core migrations.
