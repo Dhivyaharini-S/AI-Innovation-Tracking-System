@@ -1,18 +1,21 @@
 flowchart TD
-  A[Employee submits] --> B[Validate mandatory fields]
-  B --> C[Duplicate flag check]
+  A[Employee submits] --> B[Validate eight mandatory fields]
+  B --> C[Possible duplicate screening]
   C --> D[Tower Lead review]
-  D --> E{Decision}
-  E -->|Request modification| F[Employee edits]
+  D --> E{Tower Lead decision}
+  E -->|Request modification| F[Employee edits in permitted window]
   F --> D
-  E -->|Reject with reason| G[Rejected]
-  G --> H[Employee corrects and resubmits]
-  H --> D
-  E -->|Approve| I[Innovation Manager may override]
-  I --> J[Assign one employee OR one team]
-  J --> K[Progress tracking and reminders]
-  K --> L[Completion summary submitted]
-  L --> M[Project Manager final review]
-  M --> N{Decision}
-  N -->|Return with reason| K
-  N -->|Approve| O[Completed]
+  E -->|Approve or reject| G[Record Tower Lead decision]
+  G --> H{Innovation Manager overrides?}
+  H -->|Yes| I[Record override decision]
+  H -->|No| J{Final decision}
+  I --> J
+  J -->|Rejected with reason| K[Employee may correct and resubmit within limit]
+  K --> D
+  J -->|Approved| L[Assign one employee OR one team]
+  L --> M[Progress tracking and reminders]
+  M --> N[Completion summary submitted]
+  N --> O[Project Manager final review]
+  O --> P{Decision}
+  P -->|Return with reason| M
+  P -->|Approve| Q[Completed]
