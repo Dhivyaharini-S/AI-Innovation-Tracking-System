@@ -36,28 +36,26 @@ Admin-configurable calendar-day/working-day mode, holiday calendar and system ti
 ## 8. Mermaid processing flow
 ```mermaid
 flowchart TD
- A[Scheduler finds due event] --> B[Reload current innovation state]
+ A[Scheduler detects due event] --> B[Reload current innovation, progress, deadline, extension and assignment state]
  B --> C{Completed?}
- C -->|Yes| Z[Stop pending reminders]
- C -->|No| D{Extension pending and event is overdue escalation?}
- D -->|Yes| P[Pause overdue escalation]
- D -->|No| E{Already sent?}
- E -->|Yes| Q[Skip duplicate]
- E -->|No| F{Channel}
- F -->|WhatsApp| G[Send WhatsApp]
- G --> H{Success?}
- H -->|Yes| I[Log delivered]
- H -->|No| J[Retry configured count/interval]
- J --> K{Retries exhausted?}
- K -->|No| G
- K -->|Yes| L[Email fallback]
- F -->|Email| L
- F -->|Phone| M[Call provider]
- L --> N[Log outcome]
- M --> N
- N --> O{Final delivery failure?}
- O -->|Yes| R[Alert admin and responsible manager]
- O -->|No| S[Complete event]
+ C -->|Yes| STOP[Stop all pending reminders]
+ C -->|No| D{Pending extension and event is overdue escalation?}
+ D -->|Yes| PAUSE[Pause overdue escalation only; continue normal reminders]
+ D -->|No| E{Already sent for this event?}
+ E -->|Yes| SKIP[Skip duplicate]
+ E -->|No| F{Due channel}
+ F -->|WhatsApp| W[Send WhatsApp]
+ W --> S{Success?}
+ S -->|Yes| LOG[Record result]
+ S -->|No| R[Retry using configured count and interval]
+ R --> X{Retries exhausted?}
+ X -->|No| W
+ X -->|Yes| EM[Email fallback]
+ F -->|Email| EM
+ F -->|Phone| PH[Call provider]
+ EM --> LOG
+ PH --> LOG
+ LOG --> END[Complete processing]
 ```
 
 ## 9. Open points
