@@ -28,5 +28,6 @@ erDiagram
   USERS ||--o{ NOTIFICATION_LOGS : recipient
   INNOVATIONS ||--o{ ESCALATION_LOGS : escalates
   USERS ||--o{ ESCALATION_LOGS : escalation_recipient
-  INNOVATIONS ||--o{ AUDIT_LOGS : audits
+  USERS ||--o{ REFRESH_TOKENS : owns
+  USERS ||--o{ NOTIFICATION_RETENTION_POLICIES : configures
   USERS ||--o{ AUDIT_LOGS : actor
